@@ -39,11 +39,14 @@ $(eval $(call addlib_s,libzlib,$(CONFIG_LIBZLIB)))
 ################################################################################
 # Original sources
 ################################################################################
-LIBZLIB_VERSION=1.2.13
-LIBZLIB_URL=http://www.zlib.net/fossils/zlib-$(LIBZLIB_VERSION).tar.gz
+LIBZLIB_VERSION=1.4
+LIBZLIB_URL=https://github.com/madler/zlib/releases/download/v$(LIBZLIB_VERSION)/zlib-$(LIBZLIB_VERSION).tar.gz
+LIBZLIB_ORIGIN_SHA256=02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
 LIBZLIB_DIR=zlib-$(LIBZLIB_VERSION)
 
-$(eval $(call fetch,libzlib,$(LIBZLIB_URL),$(LIBZLIB_VERSION).tar.gz))
+LIBZLIB_PATCHDIR=$(LIBZLIB_BASE)/patches
+$(eval $(call fetch,libzlib,$(LIBZLIB_URL)))
+$(eval $(call patch,libzlib,$(LIBZLIB_PATCHDIR),$(LIBZLIB_DIR)))
 
 ################################################################################
 # Helpers`
@@ -69,6 +72,7 @@ LIBZLIB_SUPPRESS_FLAGS += -Wno-unused-parameter   \
 LIBZLIB_CFLAGS-y   += $(LIBZLIB_SUPPRESS_FLAGS) \
 		      -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast
 LIBZLIB_CXXFLAGS-y += $(LIBZLIB_SUPPRESS_FLAGS)
+LIBZLIB_CFLAGS-y   += -DZLIB_BUILD
 
 ################################################################################
 # Sources
@@ -88,13 +92,3 @@ LIBZLIB_SRCS-y += $(LIBZLIB_EXTRACTED)/inftrees.c
 LIBZLIB_SRCS-y += $(LIBZLIB_EXTRACTED)/deflate.c
 LIBZLIB_SRCS-y += $(LIBZLIB_EXTRACTED)/adler32.c
 LIBZLIB_SRCS-y += $(LIBZLIB_EXTRACTED)/inffast.c
-
-################################################################################
-# Zlib prepare
-################################################################################
-# Run ./configure
-$(LIBZLIB_BUILD)/.configured: $(LIBZLIB_BUILD)/.origin
-	$(call verbose_cmd,CONFIG,libzlib: $(notdir $@), \
-	cd $(LIBZLIB_EXTRACTED) && ./configure && touch $@)
-
-UK_PREPARE += $(LIBZLIB_BUILD)/.configured
