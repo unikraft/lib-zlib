@@ -5,3 +5,10 @@ config LIBZLIB
 	   select LIBVFSCORE
 	   select LIBRAMFS
 	   select LIBDEVFS
+
+config LIBZLIB_TEST
+	bool "Enable zlib unit tests"
+	depends on LIBZLIB && LIBUKTEST
+	default LIBUKTEST_ALL
+	help
+	  Test the in-memory compression, gzip stream and checksum APIs.
